@@ -1,0 +1,56 @@
+{
+  "name": "racunko-orodja",
+  "version": "0.1.0",
+  "description": "Izračun davkov in prispevkov za normirane s.p. (2026) ter UPN QR plačilni nalogi s sklicem SI00.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./normiranci": {
+      "types": "./dist/normiranci.d.ts",
+      "import": "./dist/normiranci.js"
+    },
+    "./upn-qr": {
+      "types": "./dist/upnQr.d.ts",
+      "import": "./dist/upnQr.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:dist": "npm run build && node --test test/dist.smoke.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run test:dist",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "slovenija",
+    "normiranec",
+    "dohodnina",
+    "prispevki",
+    "upn",
+    "upn-qr",
+    "sklic"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}
