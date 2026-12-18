@@ -23,7 +23,7 @@ npm install github:racunko-je/racunko-orodja
 - **Prispevki za polni s.p.**: minimalni prispevki 651,04 €, v prvem letu 465,78 € (−50 % PIZ), v drugem 539,89 € (−30 % PIZ). Vsak prispevek se zaokroži posebej, kot na obračunu FURS.
 - **Zavarovalna osnova po 145. členu ZPIZ-2**: iz prihodkov in plačanih prispevkov preteklega leta, (dobiček + prispevki) × 0,75 / mesece, omejena na 60 % do 350 % povprečne plače (1.521,62 € do 8.876,11 €).
 - **Popoldanski s.p.**: pavšalni prispevki 113,01 € na mesec.
-- **Opozorila**: prag za DDV (60.000 €), prag za izstop iz normiranstva (povprečje dveh let 120.000 €, popoldanski 50.000 €), višji davčni razred.
+- **Opozorila**: prag za DDV (60.000 €), višji davčni razred in približno opozorilo za prag normiranstva (120.000 €, popoldanski 50.000 €). Glej omejitve spodaj.
 
 ### UPN QR in sklic (`racunko-orodja/upn-qr`)
 
@@ -71,15 +71,19 @@ Vse funkcije so na voljo tudi iz korena paketa (`import { … } from "racunko-or
 
 ## Pravni viri
 
-- **ZDoh-2**, Zakon o dohodnini: normirani odhodki in stopnje dohodnine.
-- **ZPZR**: prispevki samozaposlenih.
+- **ZDoh-2**, Zakon o dohodnini.
+- **ZPZR**, Zakon o pravici do zimskega regresa ter prenovi ugotavljanja davčne osnove z upoštevanjem normiranih odhodkov, in novela **ZPZR-A**: normirani odhodki, stopnje in pragi od leta 2026.
 - **ZPIZ-2**, Zakon o pokojninskem in invalidskem zavarovanju, 145. člen: zavarovalna osnova samozaposlenih.
 - **ZDDV-1**, Zakon o davku na dodano vrednost: prag za identifikacijo za DDV.
 - **UPN QR**, tehnični standard Združenja bank Slovenije (ZBS).
 
-Zneski veljajo za leto 2026. Za drugo leto je treba posodobiti konstante v `NORMIRANCI_2026`.
+Zneski veljajo za leto 2026. Interventni zakon ZIURS, ki bi pragove zvišal, je bil na referendumu 6. decembra 2026 zavrnjen, zato za leto 2026 veljajo pravila ZPZR. Za drugo leto je treba posodobiti konstante v `NORMIRANCI_2026`.
 
-**Omejitve**: popoldanski prispevki so do aprila 2026 znašali 110,11 €, izračun pa uporablja 113,01 € za vse leto. Izračun ne upošteva olajšav pri dohodnini (splošna olajšava, vzdrževani člani) in drugih dohodkov.
+**Omejitve**:
+
+- Prispevki so med letom 2026 nekoliko narasli: polni s.p. je januarja in februarja plačal 648,85 €, popoldanski v prvih mesecih 110,11 €. Izračun uporablja 651,04 € oziroma 113,01 € za vse leto.
+- Opozorilo za prag normiranstva primerja samo letošnje prihodke. Zakon po noveli ZPZR-A presoja povprečje prihodkov dveh preteklih let, prag pa je 120.000 €, 85.000 € ali 50.000 €, odvisno od zavarovanja v teh letih.
+- Izračun ne upošteva olajšav pri dohodnini (splošna olajšava, vzdrževani člani) in drugih dohodkov.
 
 ## Razvoj
 
@@ -95,7 +99,7 @@ Za teste je potreben Node.js 22.18 ali novejši (zaradi neposrednega zagona Type
 
 `racunko-orodja` is the logic behind the free tools on racunko.je, a Slovenian invoicing app. It has no dependencies and makes no network calls.
 
-- **`racunko-orodja/normiranci`** estimates 2026 income tax and social contributions for Slovenian flat-rate sole proprietors (normirani s.p.), both full-time (polni) and side-business (popoldanski). It covers the 80 %/40 % flat-rate expenses, the 20 %/35 % income tax brackets, the ZPIZ-2 Article 145 insurance base with its 60 % to 350 % bounds, and first- and second-year contribution relief.
+- **`racunko-orodja/normiranci`** estimates 2026 income tax and social contributions for Slovenian flat-rate sole proprietors (normirani s.p.), both full-time (polni) and side-business (popoldanski). It covers the 80 %/40 % flat-rate expenses, the 20 %/35 % income tax brackets, the ZPIZ-2 Article 145 insurance base with its 60 % to 350 % bounds, and first- and second-year contribution relief. The eligibility-threshold warning is a simplification; see "Omejitve".
 - **`racunko-orodja/upn-qr`** builds the text payload for the Slovenian UPN QR payment code, the ISO-8859-2 encoding it requires, and SI00 payment references from invoice numbers. Rendering the QR image is left to you.
 
 This is an estimate, not tax advice. Released under the MIT licence.
