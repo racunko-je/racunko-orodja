@@ -33,6 +33,13 @@ describe("SI00 references", () => {
     assert.equal(buildUpnQrReference("R-2026-001"), "SI002026-001");
   });
 
+  it("never ends the reference with a hyphen after truncation", () => {
+    assert.equal(
+      buildUpnReference("R-1234567890123456789-12"),
+      "SI00 1234567890123456789"
+    );
+  });
+
   it("falls back to SI99 when there are no digits", () => {
     assert.equal(buildUpnReference("NO-DIGITS"), "SI99");
     assert.equal(buildUpnQrReference(""), "SI99");
@@ -135,6 +142,29 @@ describe("UPN QR payload", () => {
     ];
     for (const input of rejected)
       assert.equal(buildUpnQrPayload({ ...base, ...input }), null);
+  });
+});
+
+describe("ZBS technical standard UPN QR v1.1, Annex 1 example", () => {
+  // The English edition prints control sum 183 next to a translated purpose;
+  // 183 is the sum for the original Slovenian purpose used here.
+  it("reproduces the published control sum", () => {
+    const lines = fields({
+      amountEur: 81.05,
+      dueDate: null,
+      purposeCode: "COST",
+      purpose: "Plačilo obveznosti 10/2016",
+      payerName: "Janez Novak",
+      payerAddress: "Dunajska 1",
+      payerCityLine: "1000 Ljubljana",
+      recipientIban: "SI56051008010486080",
+      recipientReference: "SI0598765432100",
+      recipientName: "Novo podjetje d.o.o.",
+      recipientAddress: "Lepa cesta 15",
+      recipientCityLine: "3698 Loški Potok",
+    });
+    assert.equal(lines[8], "00000008105");
+    assert.equal(lines[19], "183");
   });
 });
 

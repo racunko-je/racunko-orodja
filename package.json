@@ -1,6 +1,6 @@
 {
   "name": "racunko-orodja",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Izračun davkov in prispevkov za normirane s.p. (2026) ter UPN QR plačilni nalogi s sklicem SI00.",
   "license": "MIT",
   "type": "module",

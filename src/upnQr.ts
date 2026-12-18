@@ -175,7 +175,7 @@ export function buildUpnReference(invoiceNumber: string): string {
   if (parts.length === 0) {
     return "SI99";
   }
-  const ref = parts.join("-").slice(0, 20);
+  const ref = parts.join("-").slice(0, 20).replace(/-+$/, "");
   return `SI00 ${ref}`;
 }
 

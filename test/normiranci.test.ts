@@ -154,14 +154,31 @@ describe("first-year relief (ZPIZ-2)", () => {
     assert.equal(calculatePolniContributionsFromBase(minBase, "year2"), 539.89);
   });
 
+  it("matches the FURS March 2026 sheet at the minimum and maximum base", () => {
+    // SZ_03_2026.xlsx: PRISPEVKI SKUPAJ 651,04 (1.521,62) and 3.607,57 (8.876,11)
+    assert.equal(calculatePolniContributionsFromBase(1521.62), 651.04);
+    assert.equal(
+      calculatePolniContributionsFromBase(
+        NORMIRANCI_2026.zpiz2026.maxInsuranceBase
+      ),
+      3607.57
+    );
+  });
+
+  it("rounds every insured and employer line separately, like FURS", () => {
+    // 2.775: PIZ 430,13 + 245,59; ZZ 176,49 + 182,04; injury 14,71; DO 55,50;
+    // parental 2,78 + 2,78; employment 3,89 + 1,67; OZP 39,36
+    assert.equal(calculatePolniContributionsFromBase(2775), 1154.94);
+  });
+
   it("reduces only PIZ: 50 % in year 1, 30 % in year 2", () => {
     const base = 2775;
-    const fullPiz = 675.71;
+    const fullPiz = 675.72;
     const none = calculatePolniContributionsFromBase(base);
     const year1 = calculatePolniContributionsFromBase(base, "year1");
     const year2 = calculatePolniContributionsFromBase(base, "year2");
-    assert.equal(none, 1154.91);
-    assert.equal(year2, 952.2);
+    assert.equal(none, 1154.94);
+    assert.equal(year2, 952.22);
     assert.ok(Math.abs(none - year1 - fullPiz * 0.5) <= 0.011);
     assert.ok(Math.abs(none - year2 - fullPiz * 0.3) <= 0.011);
   });
@@ -189,7 +206,7 @@ describe("ZPIZ-2 145. člen insurance base from the previous year", () => {
     // (37.000 + 7.400) * 0.75 / 12
     assert.equal(res.previousYearContributionsUsed, 7_400);
     assert.equal(res.insuranceBase, 2775);
-    assert.equal(res.monthlyContributions, 1154.91);
+    assert.equal(res.monthlyContributions, 1154.94);
   });
 
   it("assumes 7.200 EUR contributions and 12 months when not given", () => {
@@ -256,7 +273,7 @@ describe("ZPIZ-2 145. člen insurance base from the previous year", () => {
       previousYear,
     });
     assert.equal(res.insuranceBaseDetails?.insuranceBase, 2775);
-    assert.equal(res.annualContributions, 13858.92);
+    assert.equal(res.annualContributions, 13859.28);
 
     const custom = calculateNormiranec2026({
       annualRevenueEur: 90_000,

@@ -4,15 +4,16 @@
  * Informativni izračun, ni davčno svetovanje. An estimate, not tax advice.
  *
  * Rules effective from January 1, 2026 (ZPZR & ZPIZ-2):
- * - Polni normirani s.p. (>= 9 months full-time self-employed):
+ * - Polni normirani s.p. (insured as self-employed for at least 75 % of the minimum annual hours):
  *   - 80% normirani odhodki up to 60.000 EUR revenue (max 48.000 EUR); 0% above 60.000 EUR
  *   - Progressive tax rate on davčna osnova: 20% up to 72.000 EUR, 35% above 72.000 EUR
  *   - 2-year average revenue exit threshold: 120.000 EUR
  *   - ZPIZ-2 (145. člen) insurance base from previous-year revenue:
  *     ((previousYearTaxProfit + previousYearContributions) * 0.75) / monthsActive
  *     clamped between 60% PP (1.521,62 EUR) and 350% PP (8.876,11 EUR), where PP_2025 = 2.536,03 EUR
- *   - Minimal monthly contributions (from March 2026, base 1.521,62 EUR):
- *     651,04 EUR standard; 465,78 EUR year 1 (−50% PIZ); 539,89 EUR year 2 (−30% PIZ)
+ *   - Minimal monthly contributions (from March 2026, base 1.521,62 EUR, per FURS sheets):
+ *     651,04 EUR standard; 465,78 EUR year 1 (−50% PIZ); 539,89 EUR year 2 (−30% PIZ).
+ *     FURS sheets for 2026: January 614,83 EUR (old 2024 base), February 648,85 EUR (old OZP).
  *
  * - Popoldanski normirani s.p.:
  *   - 80% normirani odhodki from 0 to 12.500 EUR
@@ -21,6 +22,7 @@
  *   - Progressive tax rate on davčna osnova: 20% up to 33.000 EUR, 35% above 33.000 EUR
  *   - 2-year average revenue exit threshold: 50.000 EUR
  *   - Flat monthly contributions (from April 2026): 113,01 EUR (Jan–Mar 2026: 110,11 EUR)
+ *     = ZZ 40,90 + injury 13,63 + long-term care 6,43 + PIZ 52,05 (49,15 until 31 March)
  *
  * - ZDDV-1 VAT threshold (from Jan 1, 2025): 60.000 EUR calendar-year revenue
  *   (66.000 EUR immediate registration threshold with 10% tolerance).
@@ -45,6 +47,22 @@ export const NORMIRANCI_2026 = {
     parentalCareRate: 0.002,
     employmentRate: 0.002,
     fixedOzp: 39.36,
+    /**
+     * Rates as itemised on the FURS monthly sheets for samozaposleni (SZ_MM_2026.xlsx).
+     * FURS rounds every line to the cent before adding them up.
+     */
+    lineRates: {
+      pizInsured: 0.155,
+      pizEmployer: 0.0885,
+      zzInsured: 0.0636,
+      zzEmployer: 0.0656,
+      workInjury: 0.0053,
+      longTermCare: 0.02,
+      parentalInsured: 0.001,
+      parentalEmployer: 0.001,
+      employmentInsured: 0.0014,
+      employmentEmployer: 0.0006,
+    },
   },
   polni: {
     deductionRevenueCap: 60_000,
@@ -133,25 +151,20 @@ function round2(value: number): number {
 }
 
 /**
- * Computes exact 2026 FURS monthly social security contributions for a full-time (polni) s.p.
- * from a given monthly insurance base (`zavarovalna osnova`), rounding each statutory component
- * individually to 2 decimal places (`round2`), plus fixed monthly OZP (39,36 EUR).
+ * Computes 2026 monthly social security contributions for a full-time (polni) s.p.
+ * from a monthly insurance base (`zavarovalna osnova`) the way the FURS monthly sheets do:
+ * each insured and employer line is rounded to the cent, then OZP (39,36 EUR from March 2026)
+ * is added. First-time relief reduces the PIZ total by 50 % (year 1) or 30 % (year 2).
  */
 export function calculatePolniContributionsFromBase(
   insuranceBase: number,
   firstTimeRelief: FirstTimeRelief = "none"
 ): number {
   const base = Math.max(0, Number.isFinite(insuranceBase) ? insuranceBase : 0);
-  const {
-    pizRate,
-    zzRate,
-    longTermCareRate,
-    parentalCareRate,
-    employmentRate,
-    fixedOzp,
-  } = NORMIRANCI_2026.zpiz2026;
+  const { fixedOzp, lineRates: r } = NORMIRANCI_2026.zpiz2026;
+  const line = (rate: number): number => round2(base * rate);
 
-  const fullPiz = round2(base * pizRate);
+  const fullPiz = round2(line(r.pizInsured) + line(r.pizEmployer));
   let pizExemption = 0;
   if (firstTimeRelief === "year1") {
     pizExemption = round2(fullPiz * 0.5);
@@ -160,12 +173,17 @@ export function calculatePolniContributionsFromBase(
   }
   const payablePiz = round2(fullPiz - pizExemption);
 
-  const zz = round2(base * zzRate);
-  const doContrib = round2(base * longTermCareRate);
-  const parental = round2(base * parentalCareRate);
-  const employment = round2(base * employmentRate);
+  const others =
+    line(r.zzInsured) +
+    line(r.zzEmployer) +
+    line(r.workInjury) +
+    line(r.longTermCare) +
+    line(r.parentalInsured) +
+    line(r.parentalEmployer) +
+    line(r.employmentInsured) +
+    line(r.employmentEmployer);
 
-  return round2(payablePiz + zz + doContrib + parental + employment + fixedOzp);
+  return round2(payablePiz + others + fixedOzp);
 }
 
 /**
